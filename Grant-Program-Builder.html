@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grant-ready program builder</title>
+<meta name="claude:search" content="A clickable prototype of a program design tool for nonprofits. Program managers fill in a step-by-step form covering need, population, activities, outcomes, evaluation, budget and sustainability, and see readiness checks that flag gaps. Grant staff open the saved design and copy a proposal outline. Clean white layout with colored line accents, like a transit map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f6f7f9,#161a22);--red:#e62e73;--blue:#6b2e63;--amb:#ffb400;--grn:#405416}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0 0 .4em}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{border-bottom:6px solid var(--blue);padding:20px 16px 14px}
+header .w,main{max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(28px,5vw,44px)}
+header p{margin:0;color:var(--mut)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header><div class="w"><h1>Grant-ready program builder</h1><p>Design a program and share a ready-made logic model and outline with your grants team.</p>
+<nav id="tabs"><button data-v="design" aria-pressed="true">1 · Design program</button><button data-v="model" aria-pressed="false">2 · Logic model</button><button data-v="export" aria-pressed="false">3 · Proposal outline</button></nav></div></header>
+
+<style>
+main{padding:20px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.steps{display:flex;gap:0;margin:0 0 18px;overflow-x:auto;padding-bottom:4px}
+.steps button{border:0;border-radius:0;padding:0 12px;border-bottom:4px solid var(--line);color:var(--mut);flex:none;min-height:44px}
+.steps button.on{border-color:var(--blue);color:var(--ink)}
+.steps button.ok{border-color:var(--grn)}
+label{display:block;font-weight:600;margin:14px 0 4px}
+.hint{font-size:14px;color:var(--mut);margin:0 0 6px}
+input,textarea,select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-bottom:8px;align-items:center}
+.row.o{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) auto}
+@media(max-width:600px){.row,.row.o{grid-template-columns:minmax(0,1fr)}}
+.x{border-color:var(--line);padding:0 14px}
+.nav2{display:flex;justify-content:space-between;margin-top:22px;gap:8px}
+aside{border-left:6px solid var(--grn);padding-left:18px}
+@media(max-width:860px){aside{border-left:0;border-top:6px solid var(--grn);padding:16px 0 0}}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.meter i{display:block;height:100%;background:var(--grn)}
+.big{font-size:44px;font-weight:800;line-height:1}
+.chk{list-style:none;padding:0;margin:12px 0}
+.chk li{padding:8px 0 8px 26px;border-bottom:1px solid var(--line);position:relative;font-size:15px}
+.chk li::before{content:"";position:absolute;left:0;top:13px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+.chk li.ok::before{background:var(--grn)}
+.chk li.ok{color:var(--mut)}
+.lm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.lm{grid-template-columns:minmax(0,1fr)}}
+.lm div{background:var(--card);border-top:5px solid;padding:12px;border-radius:0 0 10px 10px}
+.lm h3{font-size:17px}
+.lm p{margin:0 0 8px;font-size:15px}
+pre{white-space:pre-wrap;background:var(--card);padding:16px;border-radius:10px;font:14px/1.5 Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.note{font-size:13px;color:var(--mut)}
+.hide{display:none}
+</style>
+<main>
+<section id="view"></section>
+<aside><h2>Readiness</h2><div class="big" id="score">0%</div><div class="meter"><i id="bar" style="width:0"></i></div><p class="note">Fix the red items to complete.</p><ul class="chk" id="checks"></ul>
+<h2 style="margin-top:22px">Share</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="pri" id="fsave">Save program</button><button id="fopen">Open program</button><button id="fout">Download outline</button><input type="file" id="fin" accept=".json,application/json" class="hide"></div><p class="note" id="fmsg">Send the saved .json file to your grant writer; they can open it in their copy of this app.</p>
+<h2 style="margin-top:22px">Answers</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="sample">Fill with sample answers</button><button id="reset" class="x">Clear all answers</button></div><p class="note" id="amsg">Sample answers are a fictitious program, as an example. Work autosaves in this browser.</p></aside>
+</main>
+
+<script>
+{
+const S={name:'Youth Safety Education',need:'Teens in our service county report low awareness of online recruitment tactics used by traffickers. A 2025 school survey found 62% could not name a warning sign.',pop:'Students in grades 7–12 at 8 partner schools',count:'2400',acts:[{t:'Deliver 6-session prevention curriculum',o:'48 classroom sessions'},{t:'Train school staff to recognize and refer',o:'120 staff trained'}],outs:[{t:'Students can identify 3+ warning signs',i:'% scoring 80%+ on post-test',g:'75%'},{t:'Staff make appropriate referrals',i:'# referrals using protocol',g:'40 referrals'},{t:'Students report more confidence seeking help',i:'% agreeing on post-survey',g:'70%'}],eval:'Students take a pre-test and post-test on warning signs and help-seeking. Staff complete a survey 3 months after training, and referrals are tracked (counts only) through the school protocol log. Results are reviewed each semester.',budget:[{l:'Educator salaries',a:'68000',act:'0'},{l:'Curriculum materials',a:'9000',act:'0'},{l:'Staff training stipends',a:'6000',act:'1'}],sust:'Partner school districts have agreed to cover 25% of costs in year 2 and 50% in year 3. We will also apply to two state prevention funds and train school staff to deliver parts of the curriculum themselves.',funder:{name:'Example Community Foundation',sections:[{n:'Statement of need',w:'500',done:true},{n:'Program design',w:'750',done:true},{n:'Evaluation plan',w:'400',done:true},{n:'Budget narrative',w:'300',done:true}]}};
+let d;try{d=JSON.parse(localStorage.getItem('gpb'))}catch(e){}
+if(!d)d=structuredClone(S);
+const save=()=>{try{localStorage.setItem('gpb',JSON.stringify(d))}catch(e){}checks()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const steps=['Need','Population','Activities','Outcomes','Evaluation','Budget','Sustainability'];
+let view='design',step=0;
+const V=document.getElementById('view');
+
+function rules(){
+ const r=[];
+ r.push([d.need.length>80,'Need statement explains the problem in some detail']);
+ r.push([/\d/.test(d.need),'Need statement cites at least one data point']);
+ r.push([d.pop&&+d.count>0,'Target population and number served are defined']);
+ r.push([d.acts.length>0&&d.acts.every(a=>a.t&&a.o),'Every activity has a measurable output']);
+ r.push([d.outs.length>0&&d.outs.every(o=>o.i),'Every outcome has an indicator']);
+ r.push([d.outs.length>0&&d.outs.every(o=>o.g),'Every outcome has a target']);
+ r.push([d.eval.length>20,'Evaluation method is described']);
+ r.push([d.budget.length>0&&d.budget.every(b=>b.act!==''),'Every budget line links to an activity']);
+ r.push([d.acts.every((a,i)=>d.budget.some(b=>b.act==i)),'Every activity has funding in the budget']);
+ r.push([d.sust.length>20,'Sustainability plan explains funding after the grant']);
+ return r}
+function checks(){const r=rules(),ok=r.filter(x=>x[0]).length,p=Math.round(ok/r.length*100);
+ document.getElementById('score').textContent=p+'%';document.getElementById('bar').style.width=p+'%';
+ document.getElementById('checks').innerHTML=r.map(x=>`<li class="${x[0]?'ok':''}">${esc(x[1])}</li>`).join('');
+ document.querySelectorAll('.steps button').forEach((b,i)=>b.classList.toggle('ok',stepOk(i)))}
+function stepOk(i){const r=rules();return [[0,1],[2],[3],[4,5],[6],[7,8],[9]][i].every(k=>r[k][0])}
+
+function list(key,fields,ph){return d[key].map((x,i)=>`<div class="row ${fields.length>2?'o':''}">${fields.map((f,j)=>f==='act'?`<select data-k="${key}" data-i="${i}" data-f="act" aria-label="Linked activity"><option value="">Link to activity…</option>${d.acts.map((a,k)=>`<option value="${k}" ${x.act==k&&x.act!==''?'selected':''}>${esc(a.t||'Activity '+(k+1))}</option>`).join('')}</select>`:`<input data-k="${key}" data-i="${i}" data-f="${f}" value="${esc(x[f])}" placeholder="${ph[j]}" aria-label="${ph[j]}">`).join('')}<button class="x" data-del="${key}" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')+`<button data-add="${key}">+ Add</button>`}
+
+function design(){const s=step;let h=`<div class="steps">${steps.map((t,i)=>`<button data-s="${i}" class="${i===s?'on':''}">${t}</button>`).join('')}</div><h2>${steps[s]}</h2>`;
+ if(s===0)h+=`<label for="name">Program name</label><input id="name" data-f="name" value="${esc(d.name)}"><label for="need">Statement of need</label><p class="hint">What problem, for whom, and how do you know?</p><textarea id="need" data-f="need">${esc(d.need)}</textarea>`;
+ if(s===1)h+=`<label for="pop">Who you will serve</label><input id="pop" data-f="pop" value="${esc(d.pop)}"><label for="count">Number served per year</label><input id="count" type="number" data-f="count" value="${esc(d.count)}">`;
+ if(s===2)h+=`<p class="hint">Each activity needs an output that is countable.</p>`+list('acts',['t','o'],['Activity','Output']);
+ if(s===3)h+=`<p class="hint">Outcomes are changes in people, not tasks completed.</p>`+list('outs',['t','i','g'],['Outcome','Indicator','Target']);
+ if(s===4)h+=`<label for="eval">How you'll measure results</label><textarea id="eval" data-f="eval">${esc(d.eval)}</textarea>`;
+ if(s===5){const t=d.budget.reduce((a,b)=>a+(+b.a||0),0);h+=`<p class="hint">Link each line item to an activity.</p>`+list('budget',['l','a','act'],['Line item','Amount $','Activity'])+`<p><b>Total: $${t.toLocaleString()}</b></p>`}
+ if(s===6)h+=`<label for="sust">How the program continues after this grant</label><textarea id="sust" data-f="sust" placeholder="Other funders, earned revenue, partner commitments…">${esc(d.sust)}</textarea>`;
+ h+=`<div class="nav2"><button id="prev" ${s?'':'disabled'}>Back</button><button class="pri" id="next">${s<6?'Next':'See logic model'}</button></div>`;return h}
+
+function model(){const c=[['Inputs','#e62e73',d.budget.map(b=>`${b.l} ($${(+b.a||0).toLocaleString()})`)],['Activities','#405416',d.acts.map(a=>a.t)],['Outputs','#cc85d1',d.acts.map(a=>a.o)],['Outcomes','#6b2e63',d.outs.map(o=>`${o.t}${o.g?' — target '+o.g:''}`)]];
+ return `<h2>Logic model: ${esc(d.name)}</h2><p class="hint">Built from your answers. Gaps show up as empty boxes.</p><div class="lm">${c.map(([t,col,it])=>`<div style="border-color:${col}"><h3>${t}</h3>${it.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="note">Nothing yet</p>'}</div>`).join('')}</div>`}
+
+function funder(){const f=d.funder;return `<h2>Funder checklist</h2><label for="fn">Funder / opportunity</label><input id="fn" data-ff="name" value="${esc(f.name)}"><p class="hint" style="margin-top:14px">Enter each section the RFP requires and its word limit. Tick it when drafted.</p>${f.sections.map((s,i)=>`<div class="row o"><input data-fs="${i}" data-f="n" value="${esc(s.n)}" aria-label="Section"><input data-fs="${i}" data-f="w" value="${esc(s.w)}" placeholder="Word limit" aria-label="Word limit"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" data-fs="${i}" data-f="done" ${s.done?'checked':''} style="width:22px;height:22px">Drafted</label><button class="x" data-fdel="${i}" aria-label="Remove">✕</button></div>`).join('')}<button id="fadd">+ Add section</button>`}
+
+function outline(){const t=d.budget.reduce((a,b)=>a+(+b.a||0),0);return `PROPOSAL OUTLINE — ${d.name}
+
+1. STATEMENT OF NEED
+${d.need}
+
+2. POPULATION SERVED
+${d.pop} (${d.count} per year)
+
+3. PROGRAM DESIGN
+${d.acts.map(a=>`• ${a.t} → ${a.o}`).join('\n')}
+
+4. OUTCOMES
+${d.outs.map(o=>`• ${o.t} | Indicator: ${o.i||'TBD'} | Target: ${o.g||'TBD'}`).join('\n')}
+
+5. EVALUATION
+${d.eval}
+
+6. BUDGET ($${t.toLocaleString()})
+${d.budget.map(b=>`• ${b.l}: $${(+b.a||0).toLocaleString()} (${d.acts[b.act]?.t||'unlinked'})`).join('\n')}
+
+7. SUSTAINABILITY
+${d.sust||'TBD'}`}
+function exp(){return `<h2>Proposal outline</h2><button class="pri" id="copy">Copy outline</button> <span id="cm" class="note"></span><pre id="out">${esc(outline())}</pre>`}
+
+function render(){V.innerHTML={design,model,export:exp}[view]();document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));checks()}
+
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}});
+V.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
+ if(t.dataset.ff){d.funder.name=t.value}
+ else if(t.dataset.fs!==undefined){d.funder.sections[t.dataset.fs][f]=t.type==='checkbox'?t.checked:t.value}
+ else if(t.dataset.k){d[t.dataset.k][t.dataset.i][f]=t.value}
+ else if(f){d[f]=t.value}
+ save()});
+V.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s){step=+b.dataset.s;render()}
+ else if(b.id==='next'){if(step<6)step++;else view='model';render()}
+ else if(b.id==='prev'){step--;render()}
+ else if(b.dataset.add){const k=b.dataset.add;d[k].push(k==='acts'?{t:'',o:''}:k==='outs'?{t:'',i:'',g:''}:{l:'',a:'',act:''});save();render()}
+ else if(b.dataset.del){d[b.dataset.del].splice(b.dataset.i,1);save();render()}
+ else if(b.id==='fadd'){d.funder.sections.push({n:'',w:'',done:false});save();render()}
+ else if(b.dataset.fdel){d.funder.sections.splice(b.dataset.fdel,1);save();render()}
+ else if(b.id==='copy'){navigator.clipboard.writeText(outline()).then(()=>document.getElementById('cm').textContent='Copied',()=>document.getElementById('cm').textContent='Copy blocked: select the text instead')}});
+V.addEventListener('change',e=>{if(e.target.tagName==='SELECT')render()});
+const amsg=t=>document.getElementById('amsg').textContent=t;
+let armed=null;
+function twoTap(b,label,go){if(armed===b){clearTimeout(b._t);armed=null;b.textContent=label;go()}else{if(armed){armed.textContent=armed._l}armed=b;b._l=label;b.textContent='Tap again to confirm';b._t=setTimeout(()=>{b.textContent=label;armed=null},4000)}}
+document.getElementById('sample').addEventListener('click',e=>twoTap(e.currentTarget,'Fill with sample answers',()=>{d=structuredClone(S);step=0;view='design';save();render();amsg('Sample answers filled in. They replace what was there.')}));
+document.getElementById('reset').addEventListener('click',e=>twoTap(e.currentTarget,'Clear all answers',()=>{d={name:'',need:'',pop:'',count:'',acts:[],outs:[],eval:'',budget:[],sust:'',funder:{name:'',sections:[]}};step=0;view='design';save();render();amsg('All answers cleared.')}));
+const msg=t=>document.getElementById('fmsg').textContent=t;
+const slug=()=>(d.name||'program').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'program';
+function dl(text,name,type){try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);msg('Downloaded '+name)}catch(e){msg('Download blocked here. Open the downloaded HTML file in your browser to use this.')}}
+document.getElementById('fsave').addEventListener('click',()=>dl(JSON.stringify({app:'grant-program-builder',v:1,data:d},null,2),slug()+'.json','application/json'));
+document.getElementById('fout').addEventListener('click',()=>dl(outline(),slug()+'-outline.txt','text/plain'));
+document.getElementById('fopen').addEventListener('click',()=>document.getElementById('fin').click());
+document.getElementById('fin').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t),x=j.data||j;if(!x||!Array.isArray(x.acts)||!x.funder)throw 0;d=Object.assign(structuredClone(S),x);step=0;view='design';save();render();msg('Opened '+f.name)}catch(err){msg('That file is not a saved program.')}});e.target.value=''});
+render();
+}
+</script>
+</body></html>
